@@ -113,7 +113,16 @@ function stepDialog(id){
  const rows=Nian.stepRows(state.tasks,id);
  const alreadyScheduled=Nian.daily(state.tasks).some(t=>t.parentId===id&&t.wholeTask);
  const wholeLabel=alreadyScheduled?'查看今天':'整项加入';
- const form=dialog('安排到今天',`<div class="context">${esc(task.title)}</div><div class="planned-list">${rows.map(p=>`<label class="planned-pick"><input type="checkbox" data-step-id="${esc(p.id)}" ${p.completedAt||p.scheduled?'disabled':''}><span>${esc(p.title)}<small>${p.completedAt?'已完成':p.scheduled?'已安排今天':'待安排'}</small></span></label>`).join('')}</div><div class="schedule-options"><button type="button" id="manage-steps" class="layout-action">${rows.length?'编辑步骤':'拆分步骤'}</button><button type="button" id="quick-step" class="layout-action">临时加一步</button></div>`,`<button type="button" data-cancel>取消</button><button type="submit" class="primary" id="schedule-choice">${wholeLabel}</button>`);
+ const stepOptions=rows.map(step=>{
+   const completed=!!step.completedAt;
+   const status=completed?'已完成':step.scheduled?'已安排今天':'待安排';
+   const attributes=completed?'checked disabled':step.scheduled?'disabled':`data-step-id="${esc(step.id)}"`;
+   return `<label class="planned-pick">
+     <input type="checkbox" ${attributes}>
+     <span>${esc(step.title)}<small>${status}</small></span>
+   </label>`;
+ }).join('');
+ const form=dialog('安排到今天',`<div class="context">${esc(task.title)}</div><div class="planned-list">${stepOptions}</div><div class="schedule-options"><button type="button" id="manage-steps" class="layout-action">${rows.length?'编辑步骤':'拆分步骤'}</button><button type="button" id="quick-step" class="layout-action">临时加一步</button></div>`,`<button type="button" data-cancel>取消</button><button type="submit" class="primary" id="schedule-choice">${wholeLabel}</button>`);
  form.classList.add('schedule-dialog');
  $('manage-steps').onclick=()=>manageSteps(id);$('quick-step').onclick=()=>quickStepDialog(id);
  form.onchange=()=>{$('schedule-choice').textContent=form.querySelector('[data-step-id]:checked')?'加入所选':wholeLabel;};
